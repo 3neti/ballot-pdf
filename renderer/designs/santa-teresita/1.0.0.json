@@ -1,0 +1,19 @@
+{
+  "schema_version": "ballot-design-template.v1",
+  "id": "santa-teresita-a4",
+  "version": "1.0.0",
+  "status": "prototype",
+  "mode": "structured",
+  "renderer_profile": "obt-acroform-a4.v1",
+  "origin": "Extracted from the synthetic Santa Teresita EMS OBT; not an official COMELEC design",
+  "page": { "width": 595.28, "height": 841.89, "margin": 36 },
+  "heading": { "ballot_title": "{{ballot.title}}", "election_title": "{{election.title}}", "title_size": 14, "title_leading": 18, "title_y": 780, "watermark_y": 806 },
+  "contest": { "repeat": "contests", "title": "{{contest.title}}", "limit": "{{contest.maximum_selections}}", "title_size": 12, "title_leading": 16, "new_page": true },
+  "candidate": { "repeat": "contest.candidates", "label": "{{candidate.name}}", "binding": "candidate.code", "label_mode": "fixed-page-text", "control": "checkbox", "font_size": 11, "leading": 14, "minimum_row_height": 30, "label_offset": 26, "control_size": 14 },
+  "body_bottom": 150,
+  "reserved_regions": {
+    "precinct": { "x": 120, "y": 96, "width": 439, "height": 20 },
+    "serial": { "x": 120, "y": 70, "width": 439, "height": 20 },
+    "qr": { "x": 36, "y": 45, "width": 72, "height": 72 }
+  }
+}

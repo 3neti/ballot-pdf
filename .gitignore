@@ -1,5 +1,6 @@
 # PHP dependencies and local tooling
 /vendor/
+/renderer/node_modules/
 
 # Prototype dependencies and build output
 /prototype/nutrient-vue-host/node_modules/
