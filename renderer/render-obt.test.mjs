@@ -51,6 +51,24 @@ test('repeated replacements unlock alternatives and retain the selection limit',
     }
 });
 
+test('renders palette-only versions without changing the original design or ballot', async () => {
+    const base = { ...fixture(), bdt: santaTeresitaDesign };
+    const original = await renderObt(base);
+    const derived = structuredClone(base);
+    derived.bdt.version = '1.0.1';
+    derived.bdt.contest.background = 'blue';
+    const revised = await renderObt(derived);
+    assert.notDeepEqual(revised.pdf, original.pdf);
+    assert.deepEqual(revised.mapping.fields, original.mapping.fields);
+    assert.deepEqual(revised.mapping.reserved_regions, original.mapping.reserved_regions);
+    assert.deepEqual((await renderObt(base)).pdf, original.pdf);
+    const tampered = structuredClone(derived);
+    tampered.bdt.page.margin += 1;
+    await assert.rejects(() => renderObt(tampered), /Unknown or altered BDT/);
+    derived.bdt.contest.background = 'red';
+    await assert.rejects(() => renderObt(derived), /Unknown or altered BDT/);
+});
+
 test('paginates long contests while preserving all candidate identities', async () => {
     const input = fixture(); input.contests[0].candidates = Array.from({length:70}, (_,i)=>({code:'C'+i,name:'Synthetic Candidate '+i}));
     const result = await renderObt(input);

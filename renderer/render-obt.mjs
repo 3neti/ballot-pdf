@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const santaTeresitaDesign = JSON.parse(readFileSync(new URL('./designs/santa-teresita/1.0.0.json', import.meta.url), 'utf8'));
+const headingPalette = JSON.parse(readFileSync(new URL('./designs/contest-heading-palette.json', import.meta.url), 'utf8'));
 function canonical(value) {
     if (Array.isArray(value)) return value.map(canonical);
     if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]));
@@ -23,8 +24,15 @@ export function limitScript(contests) {
 
 export async function renderObt(input) {
     if (input.profile !== 'obt-acroform-a4.v1' || !input.election_id || !input.ballot_style_id || !input.label || typeof input.demonstration !== 'boolean' || !Array.isArray(input.contests) || !input.contests.length) throw new Error('Invalid resolved OBT definition');
-    if (input.bdt && JSON.stringify(canonical(input.bdt)) !== JSON.stringify(canonical(santaTeresitaDesign))) throw new Error('Unknown or altered BDT version');
     const design = input.bdt ?? santaTeresitaDesign;
+    const expected = structuredClone(santaTeresitaDesign);
+    const background = design.contest?.background;
+    if (typeof design.version === 'string' && /^1\.0\.[1-9][0-9]{0,8}$/.test(design.version)
+        && typeof background === 'string' && Object.hasOwn(headingPalette, background)) {
+        expected.version = design.version;
+        expected.contest.background = background;
+    }
+    if (JSON.stringify(canonical(design)) !== JSON.stringify(canonical(expected))) throw new Error('Unknown or altered BDT version');
     const margin = design.page.margin;
     const textWidth = design.page.width - margin * 2;
     const row = design.candidate;
@@ -70,7 +78,12 @@ export async function renderObt(input) {
         }
         headingY += 14;
         y = headingY - 38;
-        for (const line of wrap(contest.title + (continuation ? ' (continued)' : ''), design.contest.title_size, input.bdt ? textWidth : 520)) {
+        const titleLines = wrap(contest.title + (continuation ? ' (continued)' : ''), design.contest.title_size, input.bdt ? textWidth : 520);
+        if (background) {
+            const height = (titleLines.length - 1) * design.contest.title_leading + design.contest.title_size + 6;
+            page.drawRectangle({ x: margin - 4, y: y + design.contest.title_size + 2 - height, width: textWidth + 8, height, color: rgb(...headingPalette[background]) });
+        }
+        for (const line of titleLines) {
             page.drawText(line, { x: margin, y, size: design.contest.title_size, font: bold }); y -= design.contest.title_leading;
         }
         page.drawText('Select up to ' + contest.maximum_selections, { x: 36, y, size: 10, font }); y -= 30;
