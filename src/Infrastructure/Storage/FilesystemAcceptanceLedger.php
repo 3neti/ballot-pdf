@@ -2,12 +2,12 @@
 
 namespace LBHurtado\BallotPdf\Infrastructure\Storage;
 
-use LBHurtado\BallotPdf\Contracts\AcceptanceLedger;
+use LBHurtado\BallotPdf\Contracts\FrozenAcceptanceLedger;
 use LBHurtado\BallotPdf\Domain\Evidence\AcceptanceRecord;
 use LBHurtado\BallotPdf\Domain\Evidence\ElectionCloseCertificate;
 use LBHurtado\BallotPdf\Support\CanonicalJson;
 
-final readonly class FilesystemAcceptanceLedger implements AcceptanceLedger
+final readonly class FilesystemAcceptanceLedger implements FrozenAcceptanceLedger
 {
     public function __construct(private string $root)
     {
@@ -116,6 +116,11 @@ final readonly class FilesystemAcceptanceLedger implements AcceptanceLedger
     public function isClosed(): bool
     {
         return is_file($this->root.'/.closed.json');
+    }
+
+    public function closeCertificateHash(): ?string
+    {
+        return $this->isClosed() ? (hash_file('sha256', $this->root.'/.closed.json') ?: null) : null;
     }
 
     /** @return array<string, mixed> */
